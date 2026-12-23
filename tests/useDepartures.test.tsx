@@ -82,6 +82,27 @@ describe("useDepartures", () => {
     expect(result.current.error).not.toContain("Failed to fetch");
   });
 
+  it("gives up on a hanging request and falls back to the cached copy", async () => {
+    vi.useFakeTimers();
+    saveDeparturesToCache(buildCacheKey(ROUTE, DIRECTION), live);
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockImplementation(
+        (_url: string, init: RequestInit) =>
+          new Promise((_resolve, reject) => {
+            init.signal?.addEventListener("abort", () => reject(new Error("aborted")));
+          }),
+      ),
+    );
+
+    const { result } = renderDepartures();
+    await act(async () => vi.advanceTimersByTimeAsync(9_000));
+    expect(result.current.error).toBeNull();
+    await act(async () => vi.advanceTimersByTimeAsync(1_000));
+    expect(result.current.error).toContain("sist lagrede");
+    expect(result.current.isFetching).toBe(false);
+  });
+
   it("aborts the old request when the direction changes", async () => {
     const signals: AbortSignal[] = [];
     vi.stubGlobal(

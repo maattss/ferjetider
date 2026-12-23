@@ -17,6 +17,11 @@ describe("time utils", () => {
     expect(result).toBe(12);
   });
 
+  it("rounds down, like the countdown", () => {
+    const now = new Date("2026-02-22T10:00:10.000Z");
+    expect(minutesUntilDeparture("2026-02-22T10:12:00.000Z", now)).toBe(11);
+  });
+
   it("formats relative labels", () => {
     expect(formatRelativeLabel(0)).toBe("nå");
     expect(formatRelativeLabel(-5)).toBe("nå");

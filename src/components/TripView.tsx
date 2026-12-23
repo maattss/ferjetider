@@ -12,7 +12,7 @@ import { upcomingDepartures } from "@/lib/departures";
 import {
   BOARDING_MARGIN_MS,
   departureId,
-  firstSailing,
+  nextSailing,
   planConnection,
   stillOnTheWay,
 } from "@/lib/trip";
@@ -80,7 +80,7 @@ export function TripView({
   const chosenStillSails = chosen !== null && !(liveChosen?.cancelled ?? false);
   const first: Departure | undefined = chosenStillSails
     ? (liveChosen ?? chosen)
-    : firstSailing(firstDepartures);
+    : nextSailing(firstDepartures, now);
 
   const connection = first ? planConnection(first, secondDepartures, DRIVE_MS) : null;
 

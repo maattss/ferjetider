@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { firstSailing, planConnection, stillOnTheWay } from "../src/lib/trip";
+import { nextSailing, planConnection, stillOnTheWay } from "../src/lib/trip";
 import type { Departure } from "../src/types/departures";
 
 const MIN = 60_000;
@@ -65,11 +65,22 @@ describe("stillOnTheWay", () => {
   });
 });
 
-describe("firstSailing", () => {
+describe("nextSailing", () => {
   it("skips cancelled departures", () => {
     expect(
-      firstSailing([departure("10:00", "10:28", true), departure("10:20", "10:48")])
-        ?.displayTime,
+      nextSailing(
+        [departure("10:00", "10:28", true), departure("10:20", "10:48")],
+        new Date("2026-02-22T09:50:00.000Z"),
+      )?.displayTime,
+    ).toBe("10:20");
+  });
+
+  it("skips a ferry that has just left", () => {
+    expect(
+      nextSailing(
+        [departure("10:00", "10:28"), departure("10:20", "10:48")],
+        new Date("2026-02-22T10:00:30.000Z"),
+      )?.displayTime,
     ).toBe("10:20");
   });
 });
