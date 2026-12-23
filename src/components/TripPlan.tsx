@@ -200,7 +200,6 @@ export function TripPlan({
         <Underway
           departure={aboard}
           now={now}
-          landedLabel="Underveis"
           note={
             <ArrivalNote
               departure={aboard}
