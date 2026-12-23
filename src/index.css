@@ -442,6 +442,19 @@ button {
   flex: 1;
   min-width: 0;
 }
+/* Two lines in the height the button takes anyway. */
+.arrival-end,
+.arrival-quay {
+  display: block;
+  white-space: nowrap;
+}
+.arrival-end {
+  color: var(--ink);
+  font-weight: 500;
+}
+.arrival-quay {
+  font-size: 17px;
+}
 .hero-sub .pill-button {
   flex: none;
 }
@@ -641,6 +654,7 @@ button.row .row-mark {
   justify-content: space-between;
   gap: 12px;
   min-height: 59px;
+  margin: 0;
   border-top: 1px solid var(--line);
   font-size: 19px;
   color: var(--ink-2);

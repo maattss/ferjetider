@@ -63,7 +63,7 @@ GET https://ferjetider.fyi/api/departures?route=arsvagen_mortavika&direction=ars
 }
 ```
 
-`arrivalTimeIso` er beregnet fra rutetabellens overfartstid. `minutesUntil` er
+`arrivalTimeIso` er beregnet fra rutetabellens overfartstid, rundet opp til hele 5 minutter. `minutesUntil` er
 omtrentlig, fordi svaret caches i opptil 90 sekunder; regn fra
 `departureTimeIso` når presisjon betyr noe.
 

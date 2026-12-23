@@ -289,6 +289,12 @@ export function scheduledCrossingMs(call: EstimatedCallNode): number | null {
   return seconds * 1000;
 }
 
+/**
+ * Arrivals are estimates, so the timetable's 24 minutes (28 at night) count as
+ * 25 (30). Always up, so a connection is never promised on too short a crossing.
+ */
+const CROSSING_STEP_MS = 5 * 60_000;
+
 type NormalizedCall = Omit<Departure, "displayTime" | "minutesUntil">;
 
 function normalizeEstimatedCall(
@@ -311,7 +317,8 @@ function normalizeEstimatedCall(
     ? 0
     : Math.max(0, Math.round((date.getTime() - aimedTime) / 60_000));
 
-  const crossingMs = scheduledCrossingMs(call) ?? fallbackCrossingMinutes * 60_000;
+  const scheduledMs = scheduledCrossingMs(call) ?? fallbackCrossingMinutes * 60_000;
+  const crossingMs = Math.ceil(scheduledMs / CROSSING_STEP_MS) * CROSSING_STEP_MS;
 
   return {
     departureTimeIso: departureIso,

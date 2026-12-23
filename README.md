@@ -16,6 +16,7 @@ Bytt samband, velg retning, og få neste avgang — alt på én side.
 - 🔝 Løfter frem neste avgang tydelig
 - 🧭 Reiseplan: regner ut hvilken ferje på andre samband du rekker (overfartstid fra rutetabellen + ca. 1 t 40 min kjøring Arsvågen–Sandvikvåg). Trykk på ferjen du tar, så holder planen seg også etter avgang
 - 🎛️ Velg ferje på andre samband selv, også de du kanskje rekker, og juster kjøretiden (80–180 min, huskes på enheten)
+- 🏁 Viser når du er i Bergen eller Stavanger: ankomst med andre ferje pluss 25 min fra Halhjem eller 40 min fra Mortavika. Planen holder seg til du er fremme
 - 🚫 Viser innstilte avganger, forsinkelser og driftsmeldinger fra Entur
 - 💾 Husker sist valgte retning
 - ⏱️ Oppdaterer automatisk hvert 60. sekund mens siden er synlig
@@ -141,7 +142,7 @@ Responsfelter: `routeKey`, `directionKey`, `updatedAt`, `isFallback`,
 `departures[]` og `alerts[]` (driftsmeldinger, `{ summary, description }`).
 
 Hver avgang har `departureTimeIso` (forventet, ellers rutetid),
-`aimedDepartureTimeIso`, `arrivalTimeIso` (beregnet fra rutetabellen),
+`aimedDepartureTimeIso`, `arrivalTimeIso` (beregnet fra rutetabellens overfartstid, rundet opp til hele 5 minutter),
 `delayMinutes`, `cancelled`, `displayTime`, `minutesUntil`, `destination`,
 `quay` og `realtime`. `minutesUntil` er regnet ut da svaret ble laget, og
 svaret kan være opptil 90 sekunder gammelt; regn fra `departureTimeIso` hvis

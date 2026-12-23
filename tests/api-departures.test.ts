@@ -225,10 +225,11 @@ describe("api departures", () => {
 
     expect(departures).toHaveLength(2);
     expect(departures[0].delayMinutes).toBe(7);
-    expect(departures[0].arrivalTimeIso).toBe("2026-02-22T10:35:00.000Z");
+    // 28 minutes in the timetable, rounded up to 30.
+    expect(departures[0].arrivalTimeIso).toBe("2026-02-22T10:37:00.000Z");
     expect(departures[1].cancelled).toBe(true);
     // No passing times: falls back to the configured crossing.
-    expect(departures[1].arrivalTimeIso).toBe("2026-02-22T10:44:00.000Z");
+    expect(departures[1].arrivalTimeIso).toBe("2026-02-22T10:45:00.000Z");
   });
 
   it("derives crossing time across midnight", () => {

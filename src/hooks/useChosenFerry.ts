@@ -8,10 +8,17 @@ interface ChosenEnvelope {
   expiresAtMs: number;
 }
 
-type Leg = "first" | "second";
+/** "planned" is the second ferry the plan last showed, picked or suggested. */
+type Leg = "first" | "second" | "planned";
+
+const KEY_NAMES: Record<Leg, string> = {
+  first: "chosen",
+  second: "chosenSecond",
+  planned: "plannedSecond",
+};
 
 function storageKey(travelDirection: TravelDirectionKey, leg: Leg): string {
-  return `ferjetider:${leg === "first" ? "chosen" : "chosenSecond"}:${travelDirection}`;
+  return `ferjetider:${KEY_NAMES[leg]}:${travelDirection}`;
 }
 
 function load(key: string): ChosenEnvelope | null {
@@ -33,7 +40,7 @@ function load(key: string): ChosenEnvelope | null {
 /**
  * The ferry the driver tapped on one leg. The first leg's is kept (and persisted, so a reload in the
  * car does not lose it) after that ferry sails, until they should have reached
- * the second quay — that stretch is exactly when the plan matters most.
+ * the end of the trip.
  */
 export function useChosenFerry(
   travelDirection: TravelDirectionKey,

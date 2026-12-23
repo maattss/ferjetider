@@ -42,6 +42,11 @@ export function departureId(departure: Departure): string {
   return departure.aimedDepartureTimeIso;
 }
 
+/** When you reach the city at the end, after the drive from the second ferry. */
+export function tripEndMs(second: Departure, driveMinutes: number): number {
+  return time(second.arrivalTimeIso) + driveMinutes * 60_000;
+}
+
 /**
  * The next ferry you can still board. A sailing that just left stays in the
  * list for a moment, but someone on the quay needs the one after it.
