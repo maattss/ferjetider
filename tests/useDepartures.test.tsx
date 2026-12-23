@@ -143,4 +143,16 @@ describe("useDepartures", () => {
     });
     expect(fetchMock).toHaveBeenCalledTimes(3);
   });
+
+  it("fetches again as soon as coverage is back", async () => {
+    const fetchMock = vi.fn().mockResolvedValue(okResponse(live));
+    vi.stubGlobal("fetch", fetchMock);
+
+    renderDepartures();
+    await act(async () => {});
+    await act(async () => {
+      window.dispatchEvent(new Event("online"));
+    });
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
 });

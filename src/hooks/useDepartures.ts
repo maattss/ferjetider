@@ -179,10 +179,13 @@ export function useDepartures({
     };
 
     document.addEventListener("visibilitychange", handleVisibility);
+    // Out of the tunnel: refresh now rather than at the next tick.
+    window.addEventListener("online", handleVisibility);
 
     return () => {
       window.clearInterval(timer);
       document.removeEventListener("visibilitychange", handleVisibility);
+      window.removeEventListener("online", handleVisibility);
       abortRef.current?.abort();
     };
   }, [cacheKey, fetchDepartures]);

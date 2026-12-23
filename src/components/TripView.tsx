@@ -40,8 +40,9 @@ export function TripView({
   const firstQuery = useDepartures({
     routeKey: firstRoute.routeKey,
     directionKey: firstRoute.directionKey,
-    // Three hours back at 15-minute headways, plus the ones still to come.
-    limit: 20,
+    // Three hours back at 15-minute headways, plus enough still to come for
+    // the stored copy to last through a long stretch without coverage.
+    limit: 30,
     back: EARLIER_MINUTES,
   });
   // The connection is often 3 hours out, more if a later first ferry is

@@ -20,6 +20,7 @@ Bytt samband, velg retning, og få neste avgang — alt på én side.
 - 💾 Husker sist valgte retning
 - ⏱️ Oppdaterer automatisk hvert 60. sekund mens siden er synlig
 - 📦 Faller tilbake til sist lagrede data hvis API-et er nede
+- 📡 Åpner uten dekning: en service worker (`src/service-worker.js`, bygges til `/sw.js`) lagrer selve siden, og sist hentede avganger vises i inntil 6 timer
 - 🧹 Skjuler avganger som allerede har gått, også i lagrede data
 - 📱 Kan installeres på hjemskjerm (manifest + app-ikoner)
 - 📊 Vercel Analytics for page views
