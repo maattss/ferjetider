@@ -2,6 +2,7 @@ import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { TripView } from "../src/components/TripView";
 import { TRAVEL_DIRECTION_MAP } from "../src/config/routes";
+import { buildCacheKey, saveDeparturesToCache } from "../src/lib/storage";
 import type { Departure } from "../src/types/departures";
 import { MIN, NOW, freezeClock, okResponse, payload, sailing } from "./helpers";
 
@@ -52,6 +53,36 @@ describe("TripView", () => {
     expect(await screen.findByText("du rekker")).toBeInTheDocument();
     expect(screen.getByText("12:30", { selector: ".hero-num" })).toBeInTheDocument();
     expect(screen.getByText("12 min")).toBeInTheDocument();
+  });
+
+  it("counts down to the next ferry, not one that just left unpicked", async () => {
+    serve([sailing(-0.5, { label: "09:59" }), sailing(12, { label: "10:12" })], []);
+
+    renderTrip();
+
+    expect(await screen.findByText("12", { selector: ".hero-num" })).toBeInTheDocument();
+    expect(screen.queryByText("Underveis")).not.toBeInTheDocument();
+  });
+
+  it("flags stored data only once fetching has failed", async () => {
+    saveDeparturesToCache(
+      buildCacheKey("arsvagen_mortavika", "mortavika_to_arsvagen"),
+      payload("arsvagen_mortavika", "mortavika_to_arsvagen", [sailing(10)]),
+    );
+    let fail: (reason: Error) => void = () => {};
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockImplementation(() => new Promise((_resolve, reject) => { fail = reject; })),
+    );
+
+    renderTrip();
+    expect(screen.queryByText(/^Lagret/)).not.toBeInTheDocument();
+
+    // Both legs share the stub, so fail every pending request via a refetch.
+    vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new TypeError("offline")));
+    fail(new TypeError("offline"));
+    document.dispatchEvent(new Event("visibilitychange"));
+    expect(await screen.findByText("Lagret 11:00")).toBeInTheDocument();
   });
 
   it("re-plans from a tapped later ferry and can reset", async () => {

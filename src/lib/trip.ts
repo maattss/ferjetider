@@ -26,8 +26,14 @@ export function departureId(departure: Departure): string {
   return departure.aimedDepartureTimeIso;
 }
 
-export function firstSailing(departures: Departure[]): Departure | undefined {
-  return departures.find((departure) => !departure.cancelled);
+/**
+ * The next ferry you can still board. A sailing that just left stays in the
+ * list for a moment, but someone on the quay needs the one after it.
+ */
+export function nextSailing(departures: Departure[], now: Date): Departure | undefined {
+  return departures.find(
+    (departure) => !departure.cancelled && time(departure.departureTimeIso) >= now.getTime(),
+  );
 }
 
 /**

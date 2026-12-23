@@ -1,32 +1,37 @@
 import type { JSX } from "react";
-import { useRef, type ReactNode } from "react";
+import { useRef } from "react";
 import type { TravelDirectionRoute } from "@/config/routes";
 import type { UseDeparturesResult } from "@/hooks/useDepartures";
+import { formatOsloTime } from "@/lib/time";
 import type { ServiceAlert } from "@/types/departures";
 import { AlertIcon, ArrowRightIcon } from "@/components/Icons";
 
 /** Live data is the normal case, so only say something when it is not. */
 function DataStatus({ query }: { query: UseDeparturesResult }): JSX.Element | null {
-  if (query.isFallback) {
-    return <span className="data-status warn">Lagrede data</span>;
+  // A cached copy also shows for a moment on every normal load; it is only
+  // worth a warning once fetching live data has failed.
+  if (query.error === null) {
+    return null;
   }
-  if (query.error !== null && query.data === null && !query.isLoading) {
-    return <span className="data-status err">Ingen kontakt</span>;
+  if (query.data !== null) {
+    return (
+      <span className="data-status warn tabular">
+        Lagret {formatOsloTime(query.data.updatedAt)}
+      </span>
+    );
   }
-  return null;
+  return query.isLoading ? null : <span className="data-status err">Ingen kontakt</span>;
 }
 
 export function CardHead({
   route,
   step,
   query,
-  action,
 }: {
   route: TravelDirectionRoute;
   /** Where this leg sits in the trip, e.g. "Første ferje". */
   step: string;
   query: UseDeparturesResult;
-  action?: ReactNode;
 }): JSX.Element {
   const alerts = query.data?.alerts ?? [];
   return (
@@ -45,7 +50,6 @@ export function CardHead({
       <div className="card-actions">
         <DataStatus query={query} />
         <AlertInfo alerts={alerts} />
-        {action}
       </div>
     </header>
   );
@@ -72,9 +76,8 @@ function AlertInfo({ alerts }: { alerts: ReadonlyArray<ServiceAlert | string> })
         onClick={() => dialogRef.current?.showModal()}
       >
         <AlertIcon size={20} />
-        <span className="info-label">
-          Trafikkinfo{items.length > 1 ? ` (${items.length})` : ""}
-        </span>
+        <span className="info-label">Trafikkinfo</span>
+        {items.length > 1 && <span className="tabular">{items.length}</span>}
       </button>
       <dialog
         ref={dialogRef}

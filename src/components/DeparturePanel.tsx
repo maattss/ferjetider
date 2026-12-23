@@ -1,5 +1,5 @@
 import type { JSX } from "react";
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { CardHead, LoadError } from "@/components/CardParts";
 import { CrossingTrack } from "@/components/Ferry";
 import { DepartureList } from "@/components/DepartureList";
@@ -37,7 +37,15 @@ function crossingProgress(departure: Departure, now: Date): number {
   return end > start ? (now.getTime() - start) / (end - start) : 1;
 }
 
-function Countdown({ target, now }: { target: Departure; now: Date }): JSX.Element {
+function Countdown({
+  target,
+  now,
+  action,
+}: {
+  target: Departure;
+  now: Date;
+  action?: ReactNode;
+}): JSX.Element {
   const diffMs = new Date(target.departureTimeIso).getTime() - now.getTime();
   const { minutes, seconds } = countdownParts(diffMs);
   const hours = Math.floor(minutes / 60);
@@ -60,6 +68,7 @@ function Countdown({ target, now }: { target: Departure; now: Date }): JSX.Eleme
         {hours === 0 && minutes < 10 && (
           <span className="hero-secs tabular">:{String(seconds).padStart(2, "0")}</span>
         )}
+        {action}
       </div>
       <div className="hero-sub">
         går <span className="tabular strong">{target.displayTime}</span>
@@ -108,27 +117,27 @@ export function DeparturePanel({
         : departures.slice(0, LIST_ROWS);
   const gap = isFarDown ? { afterIndex: LEAD_ROWS - 1, skipped: markedIndex - LEAD_ROWS } : null;
 
+  const reset = onReset && (
+    <button type="button" className="pill-button hero-action" onClick={onReset}>
+      Nullstill
+    </button>
+  );
+
   return (
     <section className="card">
       <CardHead
         route={route}
         step="Første ferje"
         query={query}
-        action={
-          onReset && (
-            <button type="button" className="pill-button" onClick={onReset}>
-              Nullstill
-            </button>
-          )
-        }
       />
 
       {target && !targetSailed ? (
-        <Countdown target={target} now={now} />
+        <Countdown target={target} now={now} action={reset} />
       ) : target ? (
         <div className="hero">
           <div className="hero-figure">
             <span className="hero-word">Underveis</span>
+            {reset}
           </div>
           <div className="hero-sub">
             gikk {target.displayTime} · fremme ca.{" "}

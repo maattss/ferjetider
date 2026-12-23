@@ -276,7 +276,13 @@ button {
   cursor: default;
 }
 
+/* Beside the figure, where it cannot squeeze the route name in the head. */
+.hero-action {
+  align-self: center;
+  margin-left: auto;
+}
 .info-pill {
+  white-space: nowrap;
   color: var(--warn);
   border-color: color-mix(in srgb, var(--warn) 45%, transparent);
 }
@@ -616,6 +622,24 @@ button.row .row-mark {
 }
 
 /* ============================================================
+   NARROW CARDS (phones, either way up)
+============================================================ */
+@media (max-width: 1000px) {
+  /* Just the icon and count; the label stays for screen readers. */
+  .info-pill {
+    padding: 0 11px;
+  }
+  .info-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+  }
+}
+
+/* ============================================================
    PHONE
 ============================================================ */
 @media (max-width: 760px) {
@@ -652,18 +676,6 @@ button.row .row-mark {
   }
   .card-route {
     font-size: 22px;
-  }
-  /* Just the icon on a phone; the label stays for screen readers. */
-  .info-pill {
-    padding: 0 11px;
-  }
-  .info-label {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip: rect(0, 0, 0, 0);
-    white-space: nowrap;
   }
   .hero-num {
     font-size: 84px;
