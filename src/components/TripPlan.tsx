@@ -59,7 +59,12 @@ function DriveTime({
 }): JSX.Element {
   return (
     <div className="drive">
-      <span className="drive-label">Kjøretid</span>
+      <div className="drive-text">
+        <span className="drive-label">Kjøretid</span>
+        <span className="drive-quay">
+          på kaia ca. <span className="tabular strong">{quayTime}</span>
+        </span>
+      </div>
       <div className="stepper" role="group" aria-label="Kjøretid mellom ferjene">
         <button
           type="button"
@@ -79,9 +84,6 @@ function DriveTime({
           <PlusIcon size={22} />
         </button>
       </div>
-      <span className="drive-quay">
-        på kaia ca. <span className="tabular strong">{quayTime}</span>
-      </span>
     </div>
   );
 }
@@ -185,14 +187,14 @@ export function TripPlan({
             <span className="hero-unit">{VERDICT_LABEL[verdict]}</span>
           </div>
           <div className="hero-sub">
-            <span>
-              fremme {route.toLabel} ca.{" "}
+            <span className="hero-note">
+              fremme ca.{" "}
               <span className="tabular strong">{formatOsloTime(second.arrivalTimeIso)}</span>
             </span>
             {pickedId && (
               <button
                 type="button"
-                className="pill-button sub-action"
+                className="pill-button"
                 onClick={() => onPick(null)}
               >
                 Bruk forslag

@@ -68,17 +68,19 @@ function Countdown({
         {hours === 0 && minutes < 10 && (
           <span className="hero-secs tabular">:{String(seconds).padStart(2, "0")}</span>
         )}
-        {action}
       </div>
       <div className="hero-sub">
-        går <span className="tabular strong">{target.displayTime}</span>
-        {isDelayed && (
-          <span className="warn-text">
-            {" "}
-            · {target.delayMinutes} min forsinket (rute {formatOsloTime(target.aimedDepartureTimeIso)})
-          </span>
-        )}
-        {!target.realtime && <span className="tag plain">rutetid</span>}
+        <span className="hero-note">
+          går <span className="tabular strong">{target.displayTime}</span>
+          {isDelayed && (
+            <span className="warn-text">
+              {" "}
+              · {target.delayMinutes} min forsinket (rute {formatOsloTime(target.aimedDepartureTimeIso)})
+            </span>
+          )}
+          {!target.realtime && <span className="tag plain"> rutetid</span>}
+        </span>
+        {action}
       </div>
     </div>
   );
@@ -118,7 +120,7 @@ export function DeparturePanel({
   const gap = isFarDown ? { afterIndex: LEAD_ROWS - 1, skipped: markedIndex - LEAD_ROWS } : null;
 
   const reset = onReset && (
-    <button type="button" className="pill-button hero-action" onClick={onReset}>
+    <button type="button" className="pill-button" onClick={onReset}>
       Nullstill
     </button>
   );
@@ -137,11 +139,13 @@ export function DeparturePanel({
         <div className="hero">
           <div className="hero-figure">
             <span className="hero-word">Underveis</span>
-            {reset}
           </div>
           <div className="hero-sub">
-            gikk {target.displayTime} · fremme ca.{" "}
-            <span className="tabular strong">{formatOsloTime(target.arrivalTimeIso)}</span>
+            <span className="hero-note">
+              gikk <span className="tabular">{target.displayTime}</span> · fremme ca.{" "}
+              <span className="tabular strong">{formatOsloTime(target.arrivalTimeIso)}</span>
+            </span>
+            {reset}
           </div>
           <CrossingTrack
             fromLabel={route.fromLabel}
