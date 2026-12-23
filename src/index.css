@@ -918,6 +918,26 @@ button.row .row-mark {
   .card-route {
     font-size: 22px;
   }
+  /* The page scrolls here anyway, so the parts of a card can have more air. */
+  .hero {
+    padding-bottom: 18px;
+  }
+  .hero-sub {
+    margin-top: 12px;
+  }
+  .crossing {
+    margin-top: 12px;
+  }
+  .drive {
+    min-height: 80px;
+  }
+  .drive-text {
+    row-gap: 2px;
+  }
+  .stepper output {
+    /* Nothing to spare on the narrowest phones. */
+    padding: 0 clamp(0px, calc((100vw - 360px) / 3), 10px);
+  }
   .row {
     --row-height: 56px;
   }
@@ -960,12 +980,18 @@ button.row .row-mark {
 .about ul {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px 18px;
-  margin: 4px 0 0;
+  gap: 0 18px;
+  margin: 0;
   padding: 0;
   list-style: none;
 }
+.about .credit {
+  margin: 8px 0 0;
+}
 .about a {
+  /* Room to hit them on a touchscreen. */
+  display: inline-block;
+  padding: 8px 0;
   color: var(--blue-text);
   text-decoration: none;
 }
