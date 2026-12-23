@@ -918,6 +918,26 @@ button.row .row-mark {
   .card-route {
     font-size: 22px;
   }
+  /* The page scrolls here anyway, so the parts of a card can have more air. */
+  .hero {
+    padding-bottom: 18px;
+  }
+  .hero-sub {
+    margin-top: 12px;
+  }
+  .crossing {
+    margin-top: 12px;
+  }
+  .drive {
+    min-height: 80px;
+  }
+  .drive-text {
+    row-gap: 2px;
+  }
+  .stepper output {
+    /* Nothing to spare on the narrowest phones. */
+    padding: 0 clamp(0px, calc((100vw - 360px) / 3), 10px);
+  }
   .row {
     --row-height: 56px;
   }
