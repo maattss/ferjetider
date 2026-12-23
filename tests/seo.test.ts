@@ -53,6 +53,7 @@ describe("prerenderPage", () => {
     expect(html).toContain("<h2>Om sambandet Halhjem–Sandvikvåg</h2>");
     expect(html).toContain('<a href="/arsvagen-mortavika">');
     expect(html).not.toContain('<a href="/halhjem-sandvikvag">');
+    expect(html).toContain('Laget av <a href="https://tyldum.dev" rel="author">Mats Tyldum</a>');
   });
 
   it("keeps the root URL canonical with a trailing slash", () => {

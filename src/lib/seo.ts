@@ -9,6 +9,8 @@ import {
 
 export const SITE_ORIGIN = "https://ferjetider.fyi";
 export const SITE_NAME = "Ferjetider Bergen-Stavanger";
+/** Who made the site, credited at the foot of every page. */
+export const AUTHOR = { name: "Mats Tyldum", url: "https://tyldum.dev" };
 
 export type SeoPageKey = "home" | "mot_stavanger" | RouteKey;
 
@@ -48,8 +50,7 @@ const DRIVE_TEXT = `ca. ${Math.floor(DRIVE_BETWEEN_SAMBAND_MINUTES / 60)} t ${DR
 const E39_SECTION: SeoSection = {
   heading: "To ferjer på E39 mellom Bergen og Stavanger",
   paragraphs: [
-    `Kjører du E39 mellom Bergen og Stavanger, tar du to ferjer: Halhjem–Sandvikvåg over Langenuen (ca. ${LANGENUEN} min) og Arsvågen–Mortavika over Boknafjorden (ca. ${BOKNAFJORDEN} min). Mellom Sandvikvåg og Arsvågen er det ${DRIVE_TEXT} kjøring via Stord og Aksdal.`,
-    "Ferjetider viser neste avganger på begge sambandene i sanntid fra Entur, med forsinkelser og innstilte avganger. Trykk på ferjen du tar, så regner siden ut hvilken ferje du rekker på det andre sambandet.",
+    `Halhjem–Sandvikvåg tar ca. ${LANGENUEN} min og Arsvågen–Mortavika ca. ${BOKNAFJORDEN} min, med ${DRIVE_TEXT} kjøring mellom. Trykk på ferja du tar, så ser du hvilken du rekker på neste samband.`,
   ],
 };
 
@@ -84,8 +85,7 @@ export const SEO_PAGES: SeoPage[] = [
       {
         heading: "Om sambandet Arsvågen–Mortavika",
         paragraphs: [
-          `Arsvågen–Mortavika krysser Boknafjorden og er E39-ferjen mellom Bokn og Rennesøy, nord for Stavanger. Overfarten tar ca. ${BOKNAFJORDEN} minutter, og ferjene går hele døgnet.`,
-          "Mot Bergen tar du ferjen fra Mortavika til Arsvågen. Mot Stavanger går den fra Arsvågen til Mortavika. Avgangene over er hentet fra Entur og oppdateres hvert minutt.",
+          "Arsvågen–Mortavika krysser Boknafjorden og er E39-ferjen mellom Bokn og Rennesøy, nord for Stavanger. Ferjene går hele døgnet.",
         ],
       },
       E39_SECTION,
@@ -101,8 +101,7 @@ export const SEO_PAGES: SeoPage[] = [
       {
         heading: "Om sambandet Halhjem–Sandvikvåg",
         paragraphs: [
-          `Halhjem–Sandvikvåg krysser Langenuen og er E39-ferjen mellom Os sør for Bergen og Fitjar på Stord. Overfarten tar ca. ${LANGENUEN} minutter.`,
-          "Mot Stavanger tar du ferjen fra Halhjem til Sandvikvåg. Mot Bergen går den fra Sandvikvåg til Halhjem. Avgangene over er hentet fra Entur og oppdateres hvert minutt.",
+          "Halhjem–Sandvikvåg krysser Langenuen og er E39-ferjen mellom Os sør for Bergen og Fitjar på Stord.",
         ],
       },
       E39_SECTION,
@@ -198,6 +197,7 @@ export function renderSeoContentHtml(page: SeoPage): string {
     `<h1>${escapeHtml(page.heading)}</h1>` +
     `<section class="about">${sections}` +
     `<nav aria-label="Flere ferjetider"><ul>${links}</ul></nav>` +
+    `<p class="credit">Laget av <a href="${AUTHOR.url}" rel="author">${escapeHtml(AUTHOR.name)}</a></p>` +
     `</section>`
   );
 }

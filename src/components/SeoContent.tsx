@@ -1,5 +1,5 @@
 import type { JSX } from "react";
-import { SEO_LINKS, type SeoPage } from "@/lib/seo";
+import { AUTHOR, SEO_LINKS, type SeoPage } from "@/lib/seo";
 
 /** The page's descriptive text and links; mirrors `renderSeoContentHtml`. */
 export function SeoContent({ page }: { page: SeoPage }): JSX.Element {
@@ -22,6 +22,12 @@ export function SeoContent({ page }: { page: SeoPage }): JSX.Element {
           ))}
         </ul>
       </nav>
+      <p className="credit">
+        Laget av{" "}
+        <a href={AUTHOR.url} rel="author">
+          {AUTHOR.name}
+        </a>
+      </p>
     </section>
   );
 }

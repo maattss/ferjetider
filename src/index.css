@@ -960,12 +960,18 @@ button.row .row-mark {
 .about ul {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px 18px;
-  margin: 4px 0 0;
+  gap: 0 18px;
+  margin: 0;
   padding: 0;
   list-style: none;
 }
+.about .credit {
+  margin: 8px 0 0;
+}
 .about a {
+  /* Room to hit them on a touchscreen. */
+  display: inline-block;
+  padding: 8px 0;
   color: var(--blue-text);
   text-decoration: none;
 }
