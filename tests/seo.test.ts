@@ -48,12 +48,20 @@ describe("prerenderPage", () => {
     expect(html).toContain('"@type":"WebPage"');
   });
 
-  it("puts the heading, text and links to the other pages in the root", () => {
+  it("puts the heading, text and a link to the other samband in the root", () => {
     expect(html).toContain('<div id="root"><h1>Ferje Halhjem–Sandvikvåg</h1>');
     expect(html).toContain("<h2>Om sambandet Halhjem–Sandvikvåg</h2>");
     expect(html).toContain('<a href="/arsvagen-mortavika">');
     expect(html).not.toContain('<a href="/halhjem-sandvikvag">');
     expect(html).toContain('Laget av <a href="https://tyldum.dev" rel="author">Mats Tyldum</a>');
+  });
+
+  it("links both samband from the direction pages", () => {
+    for (const page of [SEO_PAGE_MAP.home, SEO_PAGE_MAP.mot_stavanger]) {
+      const direction = prerenderPage(template, page);
+      expect(direction).toContain('<a href="/arsvagen-mortavika">Arsvågen–Mortavika</a>');
+      expect(direction).toContain('<a href="/halhjem-sandvikvag">Halhjem–Sandvikvåg</a>');
+    }
   });
 
   it("keeps the root URL canonical with a trailing slash", () => {

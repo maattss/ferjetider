@@ -19,11 +19,6 @@ export interface SeoSection {
   paragraphs: string[];
 }
 
-export interface SeoLink {
-  path: string;
-  label: string;
-}
-
 export interface SeoPage {
   key: SeoPageKey;
   path: string;
@@ -113,13 +108,30 @@ export const SEO_PAGE_MAP = Object.fromEntries(
   SEO_PAGES.map((page) => [page.key, page]),
 ) as Record<SeoPageKey, SeoPage>;
 
-/** Links every page carries to the others, so crawlers can reach them all. */
-export const SEO_LINKS: SeoLink[] = [
-  { path: "/", label: "Ferjetider mot Bergen" },
-  { path: "/mot-stavanger", label: "Ferjetider mot Stavanger" },
-  { path: "/arsvagen-mortavika", label: "Arsvågen–Mortavika" },
-  { path: "/halhjem-sandvikvag", label: "Halhjem–Sandvikvåg" },
-];
+/** A stretch of a paragraph; `path` is set where it links to a samband's page. */
+export interface TextPart {
+  text: string;
+  path?: string;
+}
+
+const SAMBAND_PATHS = new Map([
+  ["Arsvågen–Mortavika", "/arsvagen-mortavika"],
+  ["Halhjem–Sandvikvåg", "/halhjem-sandvikvag"],
+]);
+
+/**
+ * Splits a paragraph so each samband named in it links to its own page, except
+ * on that page. These are the only links to those pages, so crawlers need them.
+ */
+export function linkSamband(paragraph: string, page: SeoPage): TextPart[] {
+  return paragraph
+    .split(new RegExp(`(${[...SAMBAND_PATHS.keys()].join("|")})`))
+    .filter((text) => text !== "")
+    .map((text) => {
+      const path = SAMBAND_PATHS.get(text);
+      return path && path !== page.path ? { text, path } : { text };
+    });
+}
 
 function normalisePath(pathname: string): string {
   const trimmed = pathname.replace(/\/+$/, "");
@@ -181,22 +193,24 @@ function escapeHtml(value: string): string {
  * JavaScript.
  */
 export function renderSeoContentHtml(page: SeoPage): string {
+  const paragraphHtml = (paragraph: string) =>
+    linkSamband(paragraph, page)
+      .map(({ text, path }) =>
+        path ? `<a href="${path}">${escapeHtml(text)}</a>` : escapeHtml(text),
+      )
+      .join("");
   const sections = page.sections
     .map(
       (section) =>
         `<div><h2>${escapeHtml(section.heading)}</h2>` +
-        section.paragraphs.map((p) => `<p>${escapeHtml(p)}</p>`).join("") +
+        section.paragraphs.map((p) => `<p>${paragraphHtml(p)}</p>`).join("") +
         `</div>`,
     )
-    .join("");
-  const links = SEO_LINKS.filter((link) => link.path !== page.path)
-    .map((link) => `<li><a href="${link.path}">${escapeHtml(link.label)}</a></li>`)
     .join("");
 
   return (
     `<h1>${escapeHtml(page.heading)}</h1>` +
     `<section class="about">${sections}` +
-    `<nav aria-label="Flere ferjetider"><ul>${links}</ul></nav>` +
     `<p class="credit">Laget av <a href="${AUTHOR.url}" rel="author">${escapeHtml(AUTHOR.name)}</a></p>` +
     `</section>`
   );

@@ -1,7 +1,7 @@
 import type { JSX } from "react";
-import { AUTHOR, SEO_LINKS, type SeoPage } from "@/lib/seo";
+import { AUTHOR, linkSamband, type SeoPage } from "@/lib/seo";
 
-/** The page's descriptive text and links; mirrors `renderSeoContentHtml`. */
+/** The page's descriptive text; mirrors `renderSeoContentHtml`. */
 export function SeoContent({ page }: { page: SeoPage }): JSX.Element {
   return (
     <section className="about">
@@ -9,19 +9,20 @@ export function SeoContent({ page }: { page: SeoPage }): JSX.Element {
         <div key={section.heading}>
           <h2>{section.heading}</h2>
           {section.paragraphs.map((paragraph) => (
-            <p key={paragraph}>{paragraph}</p>
+            <p key={paragraph}>
+              {linkSamband(paragraph, page).map(({ text, path }) =>
+                path ? (
+                  <a key={text} href={path}>
+                    {text}
+                  </a>
+                ) : (
+                  text
+                ),
+              )}
+            </p>
           ))}
         </div>
       ))}
-      <nav aria-label="Flere ferjetider">
-        <ul>
-          {SEO_LINKS.filter((link) => link.path !== page.path).map((link) => (
-            <li key={link.path}>
-              <a href={link.path}>{link.label}</a>
-            </li>
-          ))}
-        </ul>
-      </nav>
       <p className="credit">
         Laget av{" "}
         <a href={AUTHOR.url} rel="author">
