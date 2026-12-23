@@ -66,9 +66,13 @@ function AlertInfo({ alerts }: { alerts: ReadonlyArray<ServiceAlert | string> })
   if (alerts.length === 0) {
     return null;
   }
-  const items = alerts.map((raw) =>
-    typeof raw === "string" ? { summary: raw, description: null } : raw,
-  );
+  const items = alerts.map((raw) => {
+    const alert = typeof raw === "string" ? { summary: raw, description: null } : raw;
+    // Entur's stock headline says nothing the dialog's title does not.
+    return alert.description && alert.summary === "Trafikkmelding"
+      ? { summary: null, description: alert.description }
+      : alert;
+  });
 
   return (
     <>
@@ -88,10 +92,11 @@ function AlertInfo({ alerts }: { alerts: ReadonlyArray<ServiceAlert | string> })
         // A tap on the backdrop lands on the dialog element itself.
         onClick={(event) => event.target === event.currentTarget && dialogRef.current?.close()}
       >
+        <h3>Trafikkinfo</h3>
         <ul>
           {items.map((alert) => (
-            <li key={`${alert.summary}-${alert.description ?? ""}`}>
-              <strong>{alert.summary}</strong>
+            <li key={`${alert.summary ?? ""}-${alert.description ?? ""}`}>
+              {alert.summary && <strong>{alert.summary}</strong>}
               {alert.description && <p>{alert.description}</p>}
             </li>
           ))}

@@ -219,10 +219,10 @@ button {
 }
 .card-step {
   margin: 0 0 4px;
-  font-size: 15px;
+  font-size: 17px;
   font-weight: 500;
   letter-spacing: 0.02em;
-  color: var(--ink-3);
+  color: var(--ink-2);
 }
 .card-route {
   margin: 0;
@@ -261,9 +261,9 @@ button {
   background: transparent;
   border: 1px solid var(--line-strong);
   border-radius: 10px;
-  min-height: 44px;
-  padding: 0 16px;
-  font-size: 17px;
+  min-height: 50px;
+  padding: 0 18px;
+  font-size: 18px;
   font-weight: 500;
   color: var(--ink);
   cursor: pointer;
@@ -280,6 +280,10 @@ button {
 .hero-action {
   align-self: center;
   margin-left: auto;
+}
+/* On the line under the figure, without making that line any taller. */
+.sub-action {
+  margin: -16px 0 -16px auto;
 }
 .info-pill {
   white-space: nowrap;
@@ -299,6 +303,16 @@ button {
 .info-dialog::backdrop {
   background: rgba(0, 0, 0, 0.65);
 }
+.info-dialog h3 {
+  margin: 0 0 16px;
+  font-size: 22px;
+  font-weight: 600;
+  color: var(--warn);
+}
+.info-dialog li + li {
+  border-top: 1px solid var(--line);
+  padding-top: 18px;
+}
 .info-dialog ul {
   list-style: none;
   margin: 0 0 24px;
@@ -308,11 +322,9 @@ button {
 }
 .info-dialog strong {
   font-weight: 600;
-  color: var(--warn);
 }
 .info-dialog p {
   margin: 4px 0 0;
-  color: var(--ink-2);
 }
 .info-dialog form {
   display: flex;
@@ -341,7 +353,7 @@ button {
 }
 .hero-unit {
   font-family: var(--font);
-  font-size: clamp(24px, 4vh, 32px);
+  font-size: clamp(22px, 3.6vh, 28px);
   font-weight: 500;
   color: var(--ink-2);
   letter-spacing: 0;
@@ -378,18 +390,19 @@ button {
 .hero.imminent .hero-unit {
   color: var(--err);
 }
-.hero.catch .hero-unit {
+.hero.makes .hero-unit {
   color: var(--ok);
 }
-.hero.tight .hero-unit {
+.hero.tight .hero-unit,
+.hero.maybe .hero-unit {
   color: var(--warn);
 }
 
 /* Where the ferry is on its crossing, while you are on it. */
 .crossing {
   /* Room above the track for the ferry, so it never sits on the quay names. */
-  padding-top: 26px;
-  margin-top: 14px;
+  padding-top: 24px;
+  margin-top: 4px;
   font-size: 15px;
   color: var(--ink-3);
 }
@@ -444,7 +457,8 @@ button {
   display: flex;
   align-items: center;
   gap: 14px;
-  min-height: 60px;
+  /* Five rows fit a car screen without scrolling. */
+  min-height: clamp(52px, 7.8vh, 64px);
   font-size: 24px;
 }
 /* The highlight reaches a little past the text, which stays on the inset. */
@@ -519,9 +533,9 @@ button.row .row-mark {
   gap: 6px;
   background: none;
   border: 0;
-  min-height: 46px;
+  min-height: 58px;
   padding: 0 8px;
-  font-size: 17px;
+  font-size: 19px;
   font-weight: 500;
   color: var(--ink-2);
   cursor: pointer;
@@ -549,24 +563,47 @@ button.row .row-mark {
   color: var(--ink-3);
 }
 
-.fact {
-  justify-content: space-between;
-}
-.fact-label {
-  font-size: 20px;
+/* As tall as .list-nav beside it, so the rows of both cards line up. */
+.drive {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 12px;
+  min-height: 59px;
+  border-top: 1px solid var(--line);
+  font-size: 19px;
   color: var(--ink-2);
 }
-.fact-value {
+.drive-quay {
+  margin-left: auto;
+}
+.stepper {
+  display: inline-flex;
+  align-items: center;
+}
+.stepper output {
+  min-width: 76px;
+  text-align: center;
   font-weight: 500;
+  color: var(--ink);
 }
-.fact-value.ok {
-  color: var(--ok);
+.stepper button {
+  display: inline-grid;
+  place-items: center;
+  width: 56px;
+  height: 48px;
+  padding: 0;
+  background: transparent;
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
+  cursor: pointer;
 }
-.fact-value.warn {
-  color: var(--warn);
+.stepper button:active {
+  background: var(--raised);
 }
-.fact-value.muted {
-  color: var(--ink-3);
+.stepper button:disabled {
+  opacity: 0.4;
+  cursor: default;
 }
 
 /* Plain coloured words rather than badges: the time is the loud part. */
@@ -574,6 +611,13 @@ button.row .row-mark {
   font-size: 17px;
   font-weight: 500;
   white-space: nowrap;
+}
+.tag.makes {
+  color: var(--ok);
+}
+.tag.tight,
+.tag.maybe {
+  color: var(--warn);
 }
 .tag.accent {
   color: var(--blue-text);
@@ -621,10 +665,35 @@ button.row .row-mark {
   max-width: 70ch;
 }
 
+/* A car browser with its toolbars showing: tighten so five rows still fit. */
+@media (min-width: 1001px) and (max-height: 700px) {
+  .topbar {
+    padding-top: 10px;
+    padding-bottom: 10px;
+  }
+  .card {
+    padding-top: 16px;
+    padding-bottom: 4px;
+  }
+  .hero {
+    padding: 8px 0 12px;
+  }
+  .hero-num {
+    font-size: 88px;
+  }
+  .row {
+    min-height: 50px;
+  }
+}
+
 /* ============================================================
    NARROW CARDS (phones, either way up)
 ============================================================ */
 @media (max-width: 1000px) {
+  /* The verdict and margin need the room more. */
+  .option-source {
+    display: none;
+  }
   /* Just the icon and count; the label stays for screen readers. */
   .info-pill {
     padding: 0 11px;
@@ -680,12 +749,14 @@ button.row .row-mark {
   .hero-num {
     font-size: 84px;
   }
+  .sub-action {
+    margin: 4px 0 0 auto;
+  }
   .row {
     min-height: 56px;
     font-size: 22px;
   }
-  .row-in,
-  .fact-label {
+  .row-in {
     font-size: 19px;
   }
 }
