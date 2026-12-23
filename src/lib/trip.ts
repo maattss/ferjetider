@@ -42,6 +42,10 @@ export function departureId(departure: Departure): string {
   return departure.aimedDepartureTimeIso;
 }
 
+export function hasLanded(departure: Departure, now: Date): boolean {
+  return time(departure.arrivalTimeIso) <= now.getTime();
+}
+
 /** When you reach the city at the end, after the drive from the second ferry. */
 export function tripEndMs(second: Departure, driveMinutes: number): number {
   return time(second.arrivalTimeIso) + driveMinutes * 60_000;

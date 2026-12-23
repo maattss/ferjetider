@@ -54,7 +54,7 @@ describe("TripView", () => {
     expect(screen.getByText("12:30", { selector: ".hero-num" })).toBeInTheDocument();
     expect(screen.getByText("12 min margin")).toBeInTheDocument();
     // Lands at 195, 14:15 in Oslo, then 25 minutes to Bergen.
-    expect(screen.getByText(/^Halhjem ca/)).toHaveTextContent("Halhjem ca. 14:15");
+    expect(screen.queryByText(/^Halhjem ca/)).not.toBeInTheDocument();
     expect(screen.getByText(/^Bergen ca/)).toHaveTextContent("Bergen ca. 14:40");
   });
 
@@ -212,7 +212,16 @@ describe("TripView", () => {
 
       expect(await screen.findByText("35", { selector: ".hero-num" })).toBeInTheDocument();
       expect(screen.getByText(/^Bergen ca/)).toHaveTextContent("Bergen ca. 14:40");
+      expect(screen.getByText(/^Halhjem ca/)).toHaveTextContent("Halhjem ca. 14:15");
+      expect(screen.queryByText(/fremme ca/)).not.toBeInTheDocument();
       expect(screen.getByText("Fremme")).toBeInTheDocument();
+    });
+
+    it("drops the landing time once ashore, but not the arrival in the city", async () => {
+      await reopenAfter(200);
+
+      expect(await screen.findByText(/^Bergen ca/)).toHaveTextContent("Bergen ca. 14:40");
+      expect(screen.queryByText(/^Halhjem ca/)).not.toBeInTheDocument();
     });
 
     it("moves on to another ferry when the driver missed it", async () => {
