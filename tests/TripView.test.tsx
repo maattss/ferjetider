@@ -64,7 +64,7 @@ describe("TripView", () => {
     renderTrip();
 
     expect(await screen.findByText("12", { selector: ".hero-num" })).toBeInTheDocument();
-    expect(screen.queryByText("Underveis")).not.toBeInTheDocument();
+    expect(screen.queryByText("Fremme")).not.toBeInTheDocument();
     expect(screen.queryByText("min igjen")).not.toBeInTheDocument();
   });
 
@@ -278,7 +278,7 @@ describe("TripView", () => {
     expect(screen.getByRole("button", { name: "Nullstill" })).toBeInTheDocument();
   });
 
-  it("stops counting down once the chosen ferry has landed", async () => {
+  it("says so once the chosen ferry has landed, before the second one sails", async () => {
     const chosen = sailing(-40, { label: "09:20" });
     window.localStorage.setItem(
       CHOSEN_KEY,
@@ -288,7 +288,7 @@ describe("TripView", () => {
 
     renderTrip();
 
-    expect(await screen.findByText("Underveis")).toBeInTheDocument();
+    expect(await screen.findByText("Fremme")).toBeInTheDocument();
     expect(screen.queryByText("min igjen")).not.toBeInTheDocument();
     expect(screen.getByRole("img", { name: "100 % av overfarten" })).toBeInTheDocument();
   });

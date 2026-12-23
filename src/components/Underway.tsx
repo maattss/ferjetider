@@ -6,14 +6,11 @@ import type { Departure } from "@/types/departures";
 export function Underway({
   departure,
   now,
-  landedLabel,
   note,
   action,
 }: {
   departure: Departure;
   now: Date;
-  /** Takes the countdown's place once the ferry has landed. */
-  landedLabel: string;
   note: ReactNode;
   action?: ReactNode;
 }): JSX.Element {
@@ -30,7 +27,7 @@ export function Underway({
             <span className="hero-unit">min igjen</span>
           </>
         ) : (
-          <span className="hero-num">{landedLabel}</span>
+          <span className="hero-num">Fremme</span>
         )}
       </div>
       <div className="hero-sub">

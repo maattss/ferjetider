@@ -191,7 +191,6 @@ export function TripView({
         chosenId={chosenStillSails && first ? departureId(first) : null}
         onSelect={handleSelect}
         onReset={chosenStillSails && first ? () => handleSelect(first) : undefined}
-        isLegDone={aboard !== null}
       />
       <TripPlan
         route={secondRoute}

@@ -29,8 +29,6 @@ interface DeparturePanelProps {
   chosenId: string | null;
   onSelect: (departure: Departure) => void;
   onReset?: () => void;
-  /** The second ferry has sailed, so this leg and the drive after it are done. */
-  isLegDone?: boolean;
 }
 
 function Countdown({
@@ -92,7 +90,6 @@ export function DeparturePanel({
   chosenId,
   onSelect,
   onReset,
-  isLegDone = false,
 }: DeparturePanelProps): JSX.Element {
   const { error, isLoading } = query;
   // How many earlier sailings are paged in above the next one; 0 is the
@@ -136,7 +133,6 @@ export function DeparturePanel({
         <Underway
           departure={target}
           now={now}
-          landedLabel={isLegDone ? "Fremme" : "Underveis"}
           note={
             <>
               gikk <span className="tabular">{target.displayTime}</span>
