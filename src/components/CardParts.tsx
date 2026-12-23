@@ -37,7 +37,10 @@ export function CardHead({
   return (
     <header className="card-head">
       <div className="card-title">
-        <p className="card-step">{step}</p>
+        <p className="card-step">
+          {step}
+          <DataStatus query={query} />
+        </p>
         <h2 className="card-route">
           {/* Real spaces, so a narrow head can wrap after the arrow. */}
           {route.fromLabel}{" "}
@@ -48,7 +51,6 @@ export function CardHead({
         </h2>
       </div>
       <div className="card-actions">
-        <DataStatus query={query} />
         <AlertInfo alerts={alerts} />
       </div>
     </header>
