@@ -68,18 +68,55 @@ function Countdown({
         {hours === 0 && minutes < 10 && (
           <span className="hero-secs tabular">:{String(seconds).padStart(2, "0")}</span>
         )}
-        {action}
       </div>
       <div className="hero-sub">
-        går <span className="tabular strong">{target.displayTime}</span>
-        {isDelayed && (
-          <span className="warn-text">
-            {" "}
-            · {target.delayMinutes} min forsinket (rute {formatOsloTime(target.aimedDepartureTimeIso)})
-          </span>
-        )}
-        {!target.realtime && <span className="tag plain">rutetid</span>}
+        <span className="hero-note">
+          går <span className="tabular strong">{target.displayTime}</span>
+          {isDelayed && (
+            <span className="warn-text">
+              {" "}
+              · {target.delayMinutes} min forsinket (rute {formatOsloTime(target.aimedDepartureTimeIso)})
+            </span>
+          )}
+          {!target.realtime && <span className="tag plain"> rutetid</span>}
+        </span>
+        {action}
       </div>
+    </div>
+  );
+}
+
+/** On board: how long until the ferry lands. After that, the drive is on. */
+function Underway({
+  target,
+  now,
+  action,
+}: {
+  target: Departure;
+  now: Date;
+  action?: ReactNode;
+}): JSX.Element {
+  const leftMs = new Date(target.arrivalTimeIso).getTime() - now.getTime();
+  return (
+    <div className="hero underway">
+      <div className="hero-figure">
+        {leftMs > 0 ? (
+          <>
+            <span className="hero-num tabular">{Math.ceil(leftMs / 60_000)}</span>
+            <span className="hero-unit">min igjen</span>
+          </>
+        ) : (
+          <span className="hero-num">Underveis</span>
+        )}
+      </div>
+      <div className="hero-sub">
+        <span className="hero-note">
+          gikk <span className="tabular">{target.displayTime}</span> · fremme ca.{" "}
+          <span className="tabular strong">{formatOsloTime(target.arrivalTimeIso)}</span>
+        </span>
+        {action}
+      </div>
+      <CrossingTrack progress={crossingProgress(target, now)} />
     </div>
   );
 }
@@ -118,7 +155,7 @@ export function DeparturePanel({
   const gap = isFarDown ? { afterIndex: LEAD_ROWS - 1, skipped: markedIndex - LEAD_ROWS } : null;
 
   const reset = onReset && (
-    <button type="button" className="pill-button hero-action" onClick={onReset}>
+    <button type="button" className="pill-button" onClick={onReset}>
       Nullstill
     </button>
   );
@@ -134,21 +171,7 @@ export function DeparturePanel({
       {target && !targetSailed ? (
         <Countdown target={target} now={now} action={reset} />
       ) : target ? (
-        <div className="hero">
-          <div className="hero-figure">
-            <span className="hero-word">Underveis</span>
-            {reset}
-          </div>
-          <div className="hero-sub">
-            gikk {target.displayTime} · fremme ca.{" "}
-            <span className="tabular strong">{formatOsloTime(target.arrivalTimeIso)}</span>
-          </div>
-          <CrossingTrack
-            fromLabel={route.fromLabel}
-            toLabel={route.toLabel}
-            progress={crossingProgress(target, now)}
-          />
-        </div>
+        <Underway target={target} now={now} action={reset} />
       ) : error !== null && !isLoading ? (
         <LoadError query={query} />
       ) : (

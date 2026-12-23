@@ -62,6 +62,7 @@ describe("TripView", () => {
 
     expect(await screen.findByText("12", { selector: ".hero-num" })).toBeInTheDocument();
     expect(screen.queryByText("Underveis")).not.toBeInTheDocument();
+    expect(screen.queryByText("min igjen")).not.toBeInTheDocument();
   });
 
   it("flags stored data only once fetching has failed", async () => {
@@ -216,9 +217,25 @@ describe("TripView", () => {
 
     renderTrip();
 
-    expect(await screen.findByText("Underveis")).toBeInTheDocument();
+    expect(await screen.findByText("min igjen")).toBeInTheDocument();
+    expect(screen.getByText("8", { selector: ".hero-num" })).toBeInTheDocument();
     expect(screen.getByText("12:00", { selector: ".hero-num" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Nullstill" })).toBeInTheDocument();
+  });
+
+  it("stops counting down once the chosen ferry has landed", async () => {
+    const chosen = sailing(-40, { label: "09:20" });
+    window.localStorage.setItem(
+      CHOSEN_KEY,
+      JSON.stringify({ departure: chosen, expiresAtMs: NOW.getTime() + 300 * MIN }),
+    );
+    serve([sailing(10, { label: "10:10" })], [sailing(120, { crossing: 45, label: "12:00" })]);
+
+    renderTrip();
+
+    expect(await screen.findByText("Underveis")).toBeInTheDocument();
+    expect(screen.queryByText("min igjen")).not.toBeInTheDocument();
+    expect(screen.getByRole("img", { name: "100 % av overfarten" })).toBeInTheDocument();
   });
 
   it("says so when no known second ferry leaves late enough", async () => {
