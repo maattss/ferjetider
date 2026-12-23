@@ -13,6 +13,7 @@ import {
   nextSailing,
   planConnection,
   stillOnTheWay,
+  tripEndMs,
 } from "@/lib/trip";
 import type { Departure } from "@/types/departures";
 
@@ -68,6 +69,11 @@ export function TripView({
     now,
     "second",
   );
+  const { chosen: planned, choose: rememberPlanned } = useChosenFerry(
+    travelDirection.key,
+    now,
+    "planned",
+  );
   const { driveMinutes, changeDriveMinutes } = useDriveMinutes();
   const driveMs = driveMinutes * 60_000;
 
@@ -77,7 +83,8 @@ export function TripView({
   const earlierDepartures = allFirstDepartures.filter(
     (d) => !firstDepartures.includes(d) && stillOnTheWay(d, now, driveMs),
   );
-  const secondDepartures = upcomingDepartures(secondQuery.data?.departures ?? [], now);
+  const allSecondDepartures = secondQuery.data?.departures ?? [];
+  const secondDepartures = upcomingDepartures(allSecondDepartures, now);
 
   // Prefer the live copy of the chosen sailing so a new delay shows up; once it
   // drops out of the feed the stored copy carries the plan.
@@ -99,18 +106,52 @@ export function TripView({
       ? chosenSecondId
       : null;
 
-  /** Keeps the first ferry until the second one sails, however long the wait. */
+  // Once the planned second ferry sails, the driver is taken to be on it until
+  // they pick another. The feed drops it, so the stored copy carries it then.
+  const livePlanned = planned
+    ? (allSecondDepartures.find((d) => departureId(d) === departureId(planned)) ?? planned)
+    : null;
+  const aboard =
+    chosenStillSails &&
+    livePlanned !== null &&
+    !livePlanned.cancelled &&
+    new Date(livePlanned.departureTimeIso).getTime() <= now.getTime() &&
+    (chosenSecondId === null || chosenSecondId === departureId(livePlanned))
+      ? livePlanned
+      : null;
+
+  const second = aboard ?? connection?.second ?? null;
+  const isPlanStored =
+    planned !== null &&
+    second !== null &&
+    departureId(planned) === departureId(second) &&
+    planned.departureTimeIso === second.departureTimeIso;
+  // Keeps the stored trip in step with the plan, so it lasts to the end of the
+  // drive even if the page is closed when the second ferry sails.
+  useEffect(() => {
+    if (!chosenStillSails || !first || !second || isPlanStored) {
+      return;
+    }
+    const endMs = tripEndMs(second, travelDirection.destination.driveMinutes);
+    rememberPlanned(second, endMs);
+    choose(first, endMs);
+  }, [chosenStillSails, first, second, isPlanStored, travelDirection, rememberPlanned, choose]);
+
+  /** Keeps the first ferry until the end of the trip, however long the wait. */
   const keepFirst = (departure: Departure, drive: number, secondId: string | null) => {
     const plan = planConnection(departure, secondDepartures, drive, secondId);
     const atQuayMs =
       plan?.atSecondQuayMs ?? new Date(departure.arrivalTimeIso).getTime() + drive;
-    const secondSailsMs = plan?.second ? new Date(plan.second.departureTimeIso).getTime() : 0;
-    choose(departure, Math.max(atQuayMs + BOARDING_MARGIN_MS, secondSailsMs));
+    const endMs = plan?.second
+      ? tripEndMs(plan.second, travelDirection.destination.driveMinutes)
+      : 0;
+    choose(departure, Math.max(atQuayMs + BOARDING_MARGIN_MS, endMs));
   };
 
   const handleSelect = (departure: Departure) => {
     // Another first ferry is another trip; start from the suggestion again.
     chooseSecond(null);
+    rememberPlanned(null);
     if (chosen && departureId(chosen) === departureId(departure)) {
       choose(null);
       return;
@@ -150,12 +191,15 @@ export function TripView({
         chosenId={chosenStillSails && first ? departureId(first) : null}
         onSelect={handleSelect}
         onReset={chosenStillSails && first ? () => handleSelect(first) : undefined}
+        isLegDone={aboard !== null}
       />
       <TripPlan
         route={secondRoute}
+        destination={travelDirection.destination}
         query={secondQuery}
         departures={secondDepartures}
         connection={connection}
+        aboard={aboard}
         now={now}
         driveMinutes={driveMinutes}
         onDriveChange={handleDriveChange}

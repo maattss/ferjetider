@@ -53,6 +53,9 @@ describe("TripView", () => {
     expect(await screen.findByText("du rekker", { selector: ".hero-unit" })).toBeInTheDocument();
     expect(screen.getByText("12:30", { selector: ".hero-num" })).toBeInTheDocument();
     expect(screen.getByText("12 min margin")).toBeInTheDocument();
+    // Lands at 195, 14:15 in Oslo, then 25 minutes to Bergen.
+    expect(screen.getByText(/^Halhjem ca/)).toHaveTextContent("Halhjem ca. 14:15");
+    expect(screen.getByText(/^Bergen ca/)).toHaveTextContent("Bergen ca. 14:40");
   });
 
   it("counts down to the next ferry, not one that just left unpicked", async () => {
@@ -174,7 +177,7 @@ describe("TripView", () => {
     expect(window.localStorage.getItem("ferjetider:driveMinutes")).toBe("90");
   });
 
-  it("keeps the picked first ferry until the second one sails", async () => {
+  it("keeps the picked first ferry to the end of the trip", async () => {
     // At the quay at 168, with a long wait for the next sailing.
     serve([sailing(40, { label: "10:40" })], [sailing(240, { crossing: 45, label: "14:00" })]);
 
@@ -182,7 +185,50 @@ describe("TripView", () => {
     fireEvent.click(await screen.findByRole("button", { name: /10:40/ }));
 
     const stored = JSON.parse(window.localStorage.getItem(CHOSEN_KEY) ?? "{}");
-    expect(stored.expiresAtMs).toBe(NOW.getTime() + 240 * MIN);
+    // Lands at 285, then 25 minutes to Bergen.
+    expect(stored.expiresAtMs).toBe(NOW.getTime() + 310 * MIN);
+  });
+
+  describe("on the second ferry", () => {
+    const suggested = sailing(150, { crossing: 45, label: "12:30" });
+    const later = sailing(170, { crossing: 45, label: "12:50" });
+
+    /** Picks the 10:10, leaves the page, and opens it again `minutes` later. */
+    async function reopenAfter(minutes: number) {
+      serve([sailing(10, { label: "10:10" })], [suggested, later]);
+      const { unmount } = renderTrip();
+      fireEvent.click(await screen.findByRole("button", { name: /10:10/ }));
+      unmount();
+
+      const then = new Date(NOW.getTime() + minutes * MIN);
+      vi.setSystemTime(then);
+      // The feed has dropped the ferry that sailed.
+      serve([], [later]);
+      return renderTrip(then);
+    }
+
+    it("counts down to landing and keeps the arrival in the city", async () => {
+      await reopenAfter(160);
+
+      expect(await screen.findByText("35", { selector: ".hero-num" })).toBeInTheDocument();
+      expect(screen.getByText(/^Bergen ca/)).toHaveTextContent("Bergen ca. 14:40");
+      expect(screen.getByText("Fremme")).toBeInTheDocument();
+    });
+
+    it("moves on to another ferry when the driver missed it", async () => {
+      await reopenAfter(160);
+
+      fireEvent.click(await screen.findByRole("button", { name: /12:50/ }));
+      expect(screen.getByText("12:50", { selector: ".hero-num" })).toBeInTheDocument();
+      expect(screen.getByText(/^Bergen ca/)).toHaveTextContent("Bergen ca. 15:00");
+    });
+
+    it("lets the trip go once you should be there", async () => {
+      await reopenAfter(221);
+
+      await waitFor(() => expect(screen.getByText("Ingen planlagte avganger")).toBeInTheDocument());
+      expect(screen.queryByText(/^Bergen ca/)).not.toBeInTheDocument();
+    });
   });
 
   it("drops a chosen ferry that has since been cancelled", async () => {

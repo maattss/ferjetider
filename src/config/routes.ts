@@ -38,7 +38,7 @@ export const ROUTES: RouteConfig[] = [
         toLabel: "Mortavika",
         fromStopPlaceId: "NSR:StopPlace:58499",
         destinationAliases: ["Mortavika"],
-        crossingMinutes: 24,
+        crossingMinutes: 25,
       },
       {
         key: "mortavika_to_arsvagen",
@@ -47,7 +47,7 @@ export const ROUTES: RouteConfig[] = [
         toLabel: "Arsvågen",
         fromStopPlaceId: "NSR:StopPlace:58653",
         destinationAliases: ["Arsvågen", "Arsvagen"],
-        crossingMinutes: 24,
+        crossingMinutes: 25,
       },
     ],
   },
@@ -114,6 +114,8 @@ export interface TravelDirectionRoute {
 export interface TravelDirectionConfig {
   key: TravelDirectionKey;
   label: string;
+  /** Where the trip ends, and the usual drive there from the second ferry. */
+  destination: { label: string; driveMinutes: number };
   /** In travel order: the first ferry, then the second. */
   routes: [TravelDirectionRoute, TravelDirectionRoute];
 }
@@ -129,6 +131,7 @@ export const TRAVEL_DIRECTIONS: TravelDirectionConfig[] = [
   {
     key: "mot_bergen",
     label: "Mot Bergen",
+    destination: { label: "Bergen", driveMinutes: 25 },
     routes: [
       {
         routeKey: "arsvagen_mortavika",
@@ -151,6 +154,7 @@ export const TRAVEL_DIRECTIONS: TravelDirectionConfig[] = [
   {
     key: "mot_stavanger",
     label: "Mot Stavanger",
+    destination: { label: "Stavanger", driveMinutes: 40 },
     routes: [
       {
         routeKey: "halhjem_sandvikvag",

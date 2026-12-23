@@ -2,7 +2,8 @@ import type { JSX } from "react";
 import { CardHead, LoadError } from "@/components/CardParts";
 import { DepartureList } from "@/components/DepartureList";
 import { MinusIcon, PlusIcon } from "@/components/Icons";
-import type { TravelDirectionRoute } from "@/config/routes";
+import { Underway } from "@/components/Underway";
+import type { TravelDirectionConfig, TravelDirectionRoute } from "@/config/routes";
 import type { UseDeparturesResult } from "@/hooks/useDepartures";
 import {
   DRIVE_STEP_MINUTES,
@@ -14,6 +15,7 @@ import {
   connectionOptions,
   connectionVerdict,
   departureId,
+  tripEndMs,
   type ConnectionOption,
   type ConnectionVerdict,
   type TripConnection,
@@ -31,9 +33,12 @@ const VERDICT_LABEL: Record<ConnectionVerdict, string> = {
 
 interface TripPlanProps {
   route: TravelDirectionRoute;
+  destination: TravelDirectionConfig["destination"];
   query: UseDeparturesResult;
   departures: Departure[];
   connection: TripConnection | null;
+  /** The second ferry, once it has sailed with the driver on it. */
+  aboard: Departure | null;
   now: Date;
   driveMinutes: number;
   onDriveChange: (minutes: number) => void;
@@ -45,6 +50,30 @@ interface TripPlanProps {
 function marginLabel(marginMs: number): string {
   const minutes = Math.floor(marginMs / 60_000);
   return minutes >= 0 ? `${minutes} min margin` : `${-minutes} min for sent`;
+}
+
+/** Where the trip ends first: that is the time you came for. */
+function ArrivalNote({
+  departure,
+  route,
+  destination,
+}: {
+  departure: Departure;
+  route: TravelDirectionRoute;
+  destination: TravelDirectionConfig["destination"];
+}): JSX.Element {
+  return (
+    <>
+      <span className="arrival-end">
+        {destination.label} ca.{" "}
+        <span className="tabular">{formatOsloTime(tripEndMs(departure, destination.driveMinutes))}</span>
+      </span>
+      <span className="arrival-quay">
+        {route.toLabel} ca.{" "}
+        <span className="tabular">{formatOsloTime(departure.arrivalTimeIso)}</span>
+      </span>
+    </>
+  );
 }
 
 /** The whole plan rests on this number, so the driver can set their own. */
@@ -142,9 +171,11 @@ function OptionRow({
  */
 export function TripPlan({
   route,
+  destination,
   query,
   departures,
   connection,
+  aboard,
   now,
   driveMinutes,
   onDriveChange,
@@ -153,6 +184,30 @@ export function TripPlan({
 }: TripPlanProps): JSX.Element {
   const head = <CardHead route={route} step="Andre ferje" query={query} />;
   const hasFailed = query.error !== null && query.data === null && !query.isLoading;
+
+  if (aboard) {
+    return (
+      <section className="card">
+        {head}
+        <Underway
+          departure={aboard}
+          now={now}
+          landedLabel="Underveis"
+          note={<ArrivalNote departure={aboard} route={route} destination={destination} />}
+        />
+        {/* The plan assumes you made it; these are for when you did not. */}
+        <p className="drive">Tok du en annen? Velg den her.</p>
+        <DepartureList
+          departures={departures
+            .filter((d) => departureId(d) !== departureId(aboard))
+            .slice(0, LIST_ROWS)}
+          isLoading={query.isLoading}
+          now={now}
+          onSelect={onPick}
+        />
+      </section>
+    );
+  }
 
   // No first ferry to plan from yet: show the plain timetable instead.
   if (!connection) {
@@ -188,8 +243,7 @@ export function TripPlan({
           </div>
           <div className="hero-sub">
             <span className="hero-note">
-              fremme ca.{" "}
-              <span className="tabular strong">{formatOsloTime(second.arrivalTimeIso)}</span>
+              <ArrivalNote departure={second} route={route} destination={destination} />
             </span>
             {pickedId && (
               <button

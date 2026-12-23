@@ -1,8 +1,8 @@
 import type { JSX } from "react";
 import { useState, type ReactNode } from "react";
 import { CardHead, LoadError } from "@/components/CardParts";
-import { CrossingTrack } from "@/components/Ferry";
 import { DepartureList } from "@/components/DepartureList";
+import { Underway } from "@/components/Underway";
 import { ChevronDownIcon, ChevronUpIcon } from "@/components/Icons";
 import type { TravelDirectionRoute } from "@/config/routes";
 import type { UseDeparturesResult } from "@/hooks/useDepartures";
@@ -29,12 +29,8 @@ interface DeparturePanelProps {
   chosenId: string | null;
   onSelect: (departure: Departure) => void;
   onReset?: () => void;
-}
-
-function crossingProgress(departure: Departure, now: Date): number {
-  const start = new Date(departure.departureTimeIso).getTime();
-  const end = new Date(departure.arrivalTimeIso).getTime();
-  return end > start ? (now.getTime() - start) / (end - start) : 1;
+  /** The second ferry has sailed, so this leg and the drive after it are done. */
+  isLegDone?: boolean;
 }
 
 function Countdown({
@@ -86,41 +82,6 @@ function Countdown({
   );
 }
 
-/** On board: how long until the ferry lands. After that, the drive is on. */
-function Underway({
-  target,
-  now,
-  action,
-}: {
-  target: Departure;
-  now: Date;
-  action?: ReactNode;
-}): JSX.Element {
-  const leftMs = new Date(target.arrivalTimeIso).getTime() - now.getTime();
-  return (
-    <div className="hero underway">
-      <div className="hero-figure">
-        {leftMs > 0 ? (
-          <>
-            <span className="hero-num tabular">{Math.ceil(leftMs / 60_000)}</span>
-            <span className="hero-unit">min igjen</span>
-          </>
-        ) : (
-          <span className="hero-num">Underveis</span>
-        )}
-      </div>
-      <div className="hero-sub">
-        <span className="hero-note">
-          gikk <span className="tabular">{target.displayTime}</span> · fremme ca.{" "}
-          <span className="tabular strong">{formatOsloTime(target.arrivalTimeIso)}</span>
-        </span>
-        {action}
-      </div>
-      <CrossingTrack progress={crossingProgress(target, now)} />
-    </div>
-  );
-}
-
 export function DeparturePanel({
   route,
   query,
@@ -131,6 +92,7 @@ export function DeparturePanel({
   chosenId,
   onSelect,
   onReset,
+  isLegDone = false,
 }: DeparturePanelProps): JSX.Element {
   const { error, isLoading } = query;
   // How many earlier sailings are paged in above the next one; 0 is the
@@ -171,7 +133,18 @@ export function DeparturePanel({
       {target && !targetSailed ? (
         <Countdown target={target} now={now} action={reset} />
       ) : target ? (
-        <Underway target={target} now={now} action={reset} />
+        <Underway
+          departure={target}
+          now={now}
+          landedLabel={isLegDone ? "Fremme" : "Underveis"}
+          note={
+            <>
+              gikk <span className="tabular">{target.displayTime}</span> · fremme ca.{" "}
+              <span className="tabular strong">{formatOsloTime(target.arrivalTimeIso)}</span>
+            </>
+          }
+          action={reset}
+        />
       ) : error !== null && !isLoading ? (
         <LoadError query={query} />
       ) : (
