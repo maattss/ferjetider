@@ -977,24 +977,22 @@ button.row .row-mark {
   margin: 0 0 12px;
   max-width: 70ch;
 }
-.about ul {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0 18px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
 .about .credit {
   margin: 8px 0 0;
 }
 .about a {
-  /* Room to hit them on a touchscreen. */
-  display: inline-block;
+  /* Room to hit them on a touchscreen; inline, so the lines stay put. */
   padding: 8px 0;
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, currentColor 50%, transparent);
+  text-underline-offset: 3px;
+}
+.about .credit a {
   color: var(--blue-text);
   text-decoration: none;
 }
 .about a:hover {
   text-decoration: underline;
+  text-decoration-color: currentColor;
 }
