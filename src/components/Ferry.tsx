@@ -18,8 +18,20 @@ function FerryShape(): JSX.Element {
   );
 }
 
-/** One wave is 19 wide; the water drifts by exactly that, so the loop has no seam. */
-const WAVES = `M 0 3 ${"q 4.75 -2.5 9.5 0 t 9.5 0 ".repeat(8)}`;
+const WAVE_WIDTH = 19;
+
+/** Drifts by exactly one wave, so the loop has no seam. */
+function Water({ waves }: { waves: number }): JSX.Element {
+  const width = waves * WAVE_WIDTH;
+  const surface = `M 0 3 ${"q 4.75 -2.5 9.5 0 t 9.5 0 ".repeat(waves)}`;
+  return (
+    <svg className="ferry-water" width={width} height="10" viewBox={`0 0 ${width} 10`}>
+      {/* Filled below the surface, so the hull sits in the water. */}
+      <path d={`${surface} V 10 H 0 Z`} fill="var(--water-bed)" />
+      <path d={surface} fill="none" stroke="var(--water)" strokeWidth="1.25" />
+    </svg>
+  );
+}
 
 /**
  * The brand mark: a small ferry shuttling across a fjord, stern wave behind
@@ -36,47 +48,37 @@ export function FerryMark(): JSX.Element {
           <FerryShape />
         </svg>
       </span>
-      <span className="ferry-water">
-        <svg width="152" height="10" viewBox="0 0 152 10">
-          {/* Filled below the surface, so the hull sits in the water. */}
-          <path d={`${WAVES} V 10 H 0 Z`} fill="var(--bg)" />
-          <path d={WAVES} fill="none" stroke="var(--water)" strokeWidth="1.25" />
-        </svg>
-      </span>
+      <Water waves={8} />
     </span>
   );
 }
 
-/** Where the ferry is on its crossing right now, from departure to arrival. */
+/** Enough for the widest card; the rest is cut off. */
+const CROSSING_WAVES = 40;
+
+/** Where the ferry is on its crossing right now: the brand mark's ferry and water, card wide. */
 export function CrossingTrack({
-  fromLabel,
-  toLabel,
   progress,
 }: {
-  fromLabel: string;
-  toLabel: string;
   /** 0 at the departure quay, 1 at the arrival quay. */
   progress: number;
 }): JSX.Element {
-  const pct = Math.max(0, Math.min(1, progress)) * 100;
+  const done = Math.max(0, Math.min(1, progress));
+  // The ferry is 60 wide and stays inside the card; the sailed part ends under its middle.
+  const left = `calc((100% - 60px) * ${done})`;
   return (
-    <div className="crossing" aria-label={`${Math.round(pct)} % av overfarten`}>
-      <div className="crossing-track">
-        <div className="crossing-done" style={{ width: `${pct}%` }} />
-        <svg
-          className="crossing-ferry ferry-bob"
-          style={{ left: `calc((100% - 60px) * ${pct / 100})` }}
-          width="60"
-          height="22"
-          viewBox="0 -4 90 34"
-          aria-hidden="true"
-        >
+    <div className="crossing" role="img" aria-label={`${Math.round(done * 100)} % av overfarten`}>
+      <div className="crossing-ferry" style={{ left }}>
+        {done < 1 && <span className="ferry-wake crossing-wake" />}
+        <svg className="ferry-bob" width="60" height="21" viewBox="0 -5 90 32">
           <FerryShape />
         </svg>
       </div>
-      <div className="crossing-quays">
-        <span>{fromLabel}</span>
-        <span>{toLabel}</span>
+      <div className="crossing-water">
+        <Water waves={CROSSING_WAVES} />
+      </div>
+      <div className="crossing-water crossing-done" style={{ width: `calc(${left} + 30px)` }}>
+        <Water waves={CROSSING_WAVES} />
       </div>
     </div>
   );

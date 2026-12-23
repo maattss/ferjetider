@@ -15,6 +15,8 @@
   --line: rgba(255, 255, 255, 0.08);
   --line-strong: rgba(255, 255, 255, 0.16);
   /* The lighter tint keeps small text readable on dark grey. */
+  --water: #55585f;
+  --water-bed: var(--bg);
   --blue: #3e6ae1;
   --blue-text: #8aa6f2;
   --ok: #5ccb80;
@@ -100,7 +102,6 @@ button {
 }
 /* Brand mark: the ferry crosses, lies at the quay for a moment, and crosses back. */
 .ferry-mark {
-  --water: #55585f;
   position: relative;
   flex: none;
   width: 114px;
@@ -120,10 +121,11 @@ button {
   animation: ferry-sail 20s cubic-bezier(0.45, 0, 0.55, 1) infinite;
 }
 .ferry-mark-sail svg,
-.ferry-water svg {
+.crossing svg {
   display: block;
 }
 .ferry-water {
+  display: block;
   position: absolute;
   left: 0;
   bottom: 0;
@@ -424,11 +426,6 @@ button {
   font-size: clamp(22px, 3.4vh, 28px);
   color: var(--ink-3);
 }
-.hero-word {
-  font-size: clamp(44px, 9vh, 72px);
-  font-weight: 500;
-  line-height: 1;
-}
 /* Both cards keep their button here, and the line is as tall without one, so
    nothing below moves when it comes and goes. */
 .hero-sub {
@@ -470,34 +467,33 @@ button {
 
 /* Where the ferry is on its crossing, while you are on it. */
 .crossing {
-  /* Room above the track for the ferry, so it never sits on the quay names. */
-  padding-top: 24px;
-  font-size: 15px;
-  color: var(--ink-3);
-}
-.crossing-quays {
-  display: flex;
-  justify-content: space-between;
-  gap: 14px;
-  margin-top: 8px;
-}
-.crossing-track {
+  --water-bed: var(--card);
   position: relative;
-  height: 2px;
-  border-radius: 1px;
-  background: var(--line-strong);
-}
-.crossing-done {
-  height: 100%;
-  border-radius: 1px;
-  background: var(--blue-text);
-  transition: width 1s linear;
+  height: 26px;
+  margin-top: 6px;
 }
 .crossing-ferry {
   position: absolute;
-  bottom: 1px;
+  bottom: 4px;
   transition: left 1s linear;
-  overflow: visible;
+}
+.crossing-wake {
+  right: calc(100% - 5px);
+  width: 34px;
+  background: linear-gradient(90deg, transparent, var(--ink-2));
+  opacity: 0.7;
+}
+.crossing-water {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  height: 10px;
+  overflow: hidden;
+}
+.crossing-done {
+  --water: var(--blue-text);
+  transition: width 1s linear;
 }
 
 .load-error {
@@ -816,6 +812,19 @@ button.row .row-mark {
     overflow: hidden;
     clip: rect(0, 0, 0, 0);
     white-space: nowrap;
+  }
+}
+
+/* The crossing takes a line of its own, so the figure gives up that height and
+   the sailings stay where they are when the ferry leaves. */
+@media (min-width: 901px) {
+  .hero.underway .hero-num {
+    font-size: calc(clamp(72px, 15vh, 124px) - 34px);
+  }
+}
+@media (min-width: 1001px) and (max-height: 700px) {
+  .hero.underway .hero-num {
+    font-size: 54px;
   }
 }
 

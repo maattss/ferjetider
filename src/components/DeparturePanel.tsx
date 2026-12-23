@@ -86,6 +86,41 @@ function Countdown({
   );
 }
 
+/** On board: how long until the ferry lands. After that, the drive is on. */
+function Underway({
+  target,
+  now,
+  action,
+}: {
+  target: Departure;
+  now: Date;
+  action?: ReactNode;
+}): JSX.Element {
+  const leftMs = new Date(target.arrivalTimeIso).getTime() - now.getTime();
+  return (
+    <div className="hero underway">
+      <div className="hero-figure">
+        {leftMs > 0 ? (
+          <>
+            <span className="hero-num tabular">{Math.ceil(leftMs / 60_000)}</span>
+            <span className="hero-unit">min igjen</span>
+          </>
+        ) : (
+          <span className="hero-num">Underveis</span>
+        )}
+      </div>
+      <div className="hero-sub">
+        <span className="hero-note">
+          gikk <span className="tabular">{target.displayTime}</span> · fremme ca.{" "}
+          <span className="tabular strong">{formatOsloTime(target.arrivalTimeIso)}</span>
+        </span>
+        {action}
+      </div>
+      <CrossingTrack progress={crossingProgress(target, now)} />
+    </div>
+  );
+}
+
 export function DeparturePanel({
   route,
   query,
@@ -136,23 +171,7 @@ export function DeparturePanel({
       {target && !targetSailed ? (
         <Countdown target={target} now={now} action={reset} />
       ) : target ? (
-        <div className="hero">
-          <div className="hero-figure">
-            <span className="hero-word">Underveis</span>
-          </div>
-          <div className="hero-sub">
-            <span className="hero-note">
-              gikk <span className="tabular">{target.displayTime}</span> · fremme ca.{" "}
-              <span className="tabular strong">{formatOsloTime(target.arrivalTimeIso)}</span>
-            </span>
-            {reset}
-          </div>
-          <CrossingTrack
-            fromLabel={route.fromLabel}
-            toLabel={route.toLabel}
-            progress={crossingProgress(target, now)}
-          />
-        </div>
+        <Underway target={target} now={now} action={reset} />
       ) : error !== null && !isLoading ? (
         <LoadError query={query} />
       ) : (
