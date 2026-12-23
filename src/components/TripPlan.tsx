@@ -15,6 +15,7 @@ import {
   connectionOptions,
   connectionVerdict,
   departureId,
+  hasLanded,
   tripEndMs,
   type ConnectionOption,
   type ConnectionVerdict,
@@ -52,15 +53,20 @@ function marginLabel(marginMs: number): string {
   return minutes >= 0 ? `${minutes} min margin` : `${-minutes} min for sent`;
 }
 
-/** Where the trip ends first: that is the time you came for. */
+/**
+ * When you reach the city: that is the time you came for. When the ferry lands
+ * only matters while you are on it.
+ */
 function ArrivalNote({
   departure,
   route,
   destination,
+  showQuay = false,
 }: {
   departure: Departure;
   route: TravelDirectionRoute;
   destination: TravelDirectionConfig["destination"];
+  showQuay?: boolean;
 }): JSX.Element {
   return (
     <>
@@ -68,10 +74,12 @@ function ArrivalNote({
         {destination.label} ca.{" "}
         <span className="tabular">{formatOsloTime(tripEndMs(departure, destination.driveMinutes))}</span>
       </span>
-      <span className="arrival-quay">
-        {route.toLabel} ca.{" "}
-        <span className="tabular">{formatOsloTime(departure.arrivalTimeIso)}</span>
-      </span>
+      {showQuay && (
+        <span className="arrival-quay">
+          {route.toLabel} ca.{" "}
+          <span className="tabular">{formatOsloTime(departure.arrivalTimeIso)}</span>
+        </span>
+      )}
     </>
   );
 }
@@ -193,7 +201,14 @@ export function TripPlan({
           departure={aboard}
           now={now}
           landedLabel="Underveis"
-          note={<ArrivalNote departure={aboard} route={route} destination={destination} />}
+          note={
+            <ArrivalNote
+              departure={aboard}
+              route={route}
+              destination={destination}
+              showQuay={!hasLanded(aboard, now)}
+            />
+          }
         />
         {/* The plan assumes you made it; these are for when you did not. */}
         <p className="drive">Tok du en annen? Velg den her.</p>

@@ -8,7 +8,7 @@ import type { TravelDirectionRoute } from "@/config/routes";
 import type { UseDeparturesResult } from "@/hooks/useDepartures";
 import { countdownParts, DELAY_THRESHOLD_MINUTES } from "@/lib/departures";
 import { formatOsloTime } from "@/lib/time";
-import { departureId } from "@/lib/trip";
+import { departureId, hasLanded } from "@/lib/trip";
 import type { Departure } from "@/types/departures";
 
 const LIST_ROWS = 5;
@@ -139,8 +139,14 @@ export function DeparturePanel({
           landedLabel={isLegDone ? "Fremme" : "Underveis"}
           note={
             <>
-              gikk <span className="tabular">{target.displayTime}</span> · fremme ca.{" "}
-              <span className="tabular strong">{formatOsloTime(target.arrivalTimeIso)}</span>
+              gikk <span className="tabular">{target.displayTime}</span>
+              {!hasLanded(target, now) && (
+                <>
+                  {" "}
+                  · fremme ca.{" "}
+                  <span className="tabular strong">{formatOsloTime(target.arrivalTimeIso)}</span>
+                </>
+              )}
             </>
           }
           action={reset}
