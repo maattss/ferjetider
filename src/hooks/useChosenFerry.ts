@@ -8,12 +8,14 @@ interface ChosenEnvelope {
   expiresAtMs: number;
 }
 
-function storageKey(travelDirection: TravelDirectionKey): string {
-  return `ferjetider:chosen:${travelDirection}`;
+type Leg = "first" | "second";
+
+function storageKey(travelDirection: TravelDirectionKey, leg: Leg): string {
+  return `ferjetider:${leg === "first" ? "chosen" : "chosenSecond"}:${travelDirection}`;
 }
 
-function load(travelDirection: TravelDirectionKey): ChosenEnvelope | null {
-  const raw = readStorage(storageKey(travelDirection));
+function load(key: string): ChosenEnvelope | null {
+  const raw = readStorage(key);
   if (!raw) {
     return null;
   }
@@ -29,20 +31,25 @@ function load(travelDirection: TravelDirectionKey): ChosenEnvelope | null {
 }
 
 /**
- * The first ferry the driver tapped. Kept (and persisted, so a reload in the
+ * The ferry the driver tapped on one leg. The first leg's is kept (and persisted, so a reload in the
  * car does not lose it) after that ferry sails, until they should have reached
  * the second quay — that stretch is exactly when the plan matters most.
  */
-export function useChosenFerry(travelDirection: TravelDirectionKey, now: Date) {
-  const [chosen, setChosen] = useState<ChosenEnvelope | null>(() => load(travelDirection));
+export function useChosenFerry(
+  travelDirection: TravelDirectionKey,
+  now: Date,
+  leg: Leg = "first",
+) {
+  const key = storageKey(travelDirection, leg);
+  const [chosen, setChosen] = useState<ChosenEnvelope | null>(() => load(key));
 
   const choose = useCallback(
     (departure: Departure | null, expiresAtMs = 0) => {
       const next = departure ? { departure, expiresAtMs } : null;
       setChosen(next);
-      writeStorage(storageKey(travelDirection), next ? JSON.stringify(next) : null);
+      writeStorage(key, next ? JSON.stringify(next) : null);
     },
-    [travelDirection],
+    [key],
   );
 
   const expired = chosen !== null && chosen.expiresAtMs <= now.getTime();
@@ -51,9 +58,9 @@ export function useChosenFerry(travelDirection: TravelDirectionKey, now: Date) {
   // so a reload does not find it either.
   useEffect(() => {
     if (expired) {
-      writeStorage(storageKey(travelDirection), null);
+      writeStorage(key, null);
     }
-  }, [expired, travelDirection]);
+  }, [expired, key]);
 
   return { chosen: expired ? null : (chosen?.departure ?? null), choose };
 }

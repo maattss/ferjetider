@@ -50,9 +50,9 @@ describe("TripView", () => {
 
     renderTrip();
 
-    expect(await screen.findByText("du rekker")).toBeInTheDocument();
+    expect(await screen.findByText("du rekker", { selector: ".hero-unit" })).toBeInTheDocument();
     expect(screen.getByText("12:30", { selector: ".hero-num" })).toBeInTheDocument();
-    expect(screen.getByText("12 min")).toBeInTheDocument();
+    expect(screen.getByText("12 min margin")).toBeInTheDocument();
   });
 
   it("counts down to the next ferry, not one that just left unpicked", async () => {
@@ -103,6 +103,85 @@ describe("TripView", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "Nullstill" }));
     expect(await screen.findByText("12:30", { selector: ".hero-num" })).toBeInTheDocument();
+  });
+
+  it("offers the sailing before the suggested one, and plans from it when picked", async () => {
+    // Lands at 38, reaches Sandvikvåg at 138.
+    serve(
+      [sailing(10, { label: "10:10" })],
+      [
+        sailing(100, { crossing: 45, label: "11:40" }),
+        sailing(130, { crossing: 45, label: "12:10" }),
+        sailing(150, { crossing: 45, label: "12:30" }),
+      ],
+    );
+
+    const { unmount } = renderTrip();
+
+    const early = await screen.findByRole("button", { name: /12:10/ });
+    expect(early).toHaveTextContent("usikkert");
+    expect(early).toHaveTextContent("8 min for sent");
+    // Far too early to be worth offering.
+    expect(screen.queryByText("11:40")).not.toBeInTheDocument();
+
+    fireEvent.click(early);
+    expect(screen.getByText("12:10", { selector: ".hero-num" })).toBeInTheDocument();
+
+    // A reload in the car keeps the pick.
+    unmount();
+    renderTrip();
+    expect(await screen.findByText("12:10", { selector: ".hero-num" })).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "Bruk forslag" }));
+    expect(screen.getByText("12:30", { selector: ".hero-num" })).toBeInTheDocument();
+  });
+
+  it("falls back to the suggestion when the picked second ferry is cancelled", async () => {
+    const picked = sailing(170, { crossing: 45, label: "12:50" });
+    window.localStorage.setItem(
+      "ferjetider:chosenSecond:mot_bergen",
+      JSON.stringify({ departure: picked, expiresAtMs: NOW.getTime() + 300 * MIN }),
+    );
+    serve(
+      [sailing(10, { label: "10:10" })],
+      [sailing(150, { crossing: 45, label: "12:30" }), { ...picked, cancelled: true }],
+    );
+
+    renderTrip();
+
+    expect(await screen.findByText("12:30", { selector: ".hero-num" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Bruk forslag" })).not.toBeInTheDocument();
+  });
+
+  it("re-plans from the driver's own driving time and remembers it", async () => {
+    serve(
+      [sailing(10, { label: "10:10" })],
+      [
+        sailing(135, { crossing: 45, label: "12:15" }),
+        sailing(150, { crossing: 45, label: "12:30" }),
+      ],
+    );
+
+    renderTrip();
+    expect(await screen.findByText("12:30", { selector: ".hero-num" })).toBeInTheDocument();
+
+    // 90 minutes instead of 100: at the quay at 128, in time for the 12:15.
+    const shorter = screen.getByRole("button", { name: "5 min kortere kjøretid" });
+    fireEvent.click(shorter);
+    fireEvent.click(shorter);
+    expect(screen.getByText("12:15", { selector: ".hero-num" })).toBeInTheDocument();
+    expect(window.localStorage.getItem("ferjetider:driveMinutes")).toBe("90");
+  });
+
+  it("keeps the picked first ferry until the second one sails", async () => {
+    // At the quay at 168, with a long wait for the next sailing.
+    serve([sailing(40, { label: "10:40" })], [sailing(240, { crossing: 45, label: "14:00" })]);
+
+    renderTrip();
+    fireEvent.click(await screen.findByRole("button", { name: /10:40/ }));
+
+    const stored = JSON.parse(window.localStorage.getItem(CHOSEN_KEY) ?? "{}");
+    expect(stored.expiresAtMs).toBe(NOW.getTime() + 240 * MIN);
   });
 
   it("drops a chosen ferry that has since been cancelled", async () => {

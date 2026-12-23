@@ -1,7 +1,7 @@
 # Forbedringsplan
 
 Fra gjennomgangen 9. november 2026. Punkt 1–7 er gjennomført og verifisert
-på preview-deployen. Bare produktvalget nederst står igjen.
+på preview-deployen. Produktvalget nederst er også gjort.
 
 ## Gjennomført
 
@@ -71,6 +71,7 @@ komponenter videre og pollet inn i senere tester.
 
 ## Produktvalg å vurdere
 
-- [ ] Kjøretiden mellom sambandene er en fast konstant på 100 minutter
+- [x] Kjøretiden mellom sambandene er en fast konstant på 100 minutter
       (`DRIVE_BETWEEN_SAMBAND_MINUTES`), og hele reiseplanen hviler på den. En
-      justerbar verdi ville gjort planen mer til å stole på i rushtid.
+      justerbar verdi ville gjort planen mer til å stole på i rushtid. Gjort:
+      sjåføren justerer den i kortet for andre ferje, og valget huskes.

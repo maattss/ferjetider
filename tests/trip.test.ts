@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { nextSailing, planConnection, stillOnTheWay } from "../src/lib/trip";
+import { connectionOptions, nextSailing, planConnection, stillOnTheWay } from "../src/lib/trip";
 import type { Departure } from "../src/types/departures";
 
 const MIN = 60_000;
@@ -49,6 +49,26 @@ describe("planConnection", () => {
     const plan = planConnection(first, [departure("11:25", "12:10")], DRIVE_MS);
     expect(plan?.second).toBeNull();
     expect(plan?.marginMs).toBeNull();
+  });
+});
+
+describe("connectionOptions", () => {
+  const atQuay = new Date("2026-02-22T12:00:00.000Z").getTime();
+
+  it("grades sailings around the arrival and drops the hopeless ones", () => {
+    const options = connectionOptions(atQuay, [
+      departure("11:29", "12:14"),
+      departure("11:30", "12:15"),
+      departure("12:04", "12:49"),
+      departure("12:05", "12:50"),
+      departure("12:12", "12:57"),
+    ]);
+    expect(options.map((o) => [o.departure.displayTime, o.verdict])).toEqual([
+      ["11:30", "maybe"],
+      ["12:04", "maybe"],
+      ["12:05", "tight"],
+      ["12:12", "makes"],
+    ]);
   });
 });
 

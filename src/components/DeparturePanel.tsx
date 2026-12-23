@@ -11,7 +11,7 @@ import { formatOsloTime } from "@/lib/time";
 import { departureId } from "@/lib/trip";
 import type { Departure } from "@/types/departures";
 
-const LIST_ROWS = 4;
+const LIST_ROWS = 5;
 /** Rows kept above the gap when the chosen sailing is far down. */
 const LEAD_ROWS = 2;
 /** Earlier sailings revealed per tap, leaving the next one in view at first. */
