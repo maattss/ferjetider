@@ -14,6 +14,7 @@ export function formatOsloTime(input: string | number | Date): string {
   }).format(date);
 }
 
+/** Whole minutes left, rounded down like the big countdown so the two agree. */
 export function minutesUntilDeparture(
   departureIso: string,
   now: Date = new Date(),
@@ -23,7 +24,7 @@ export function minutesUntilDeparture(
     return 0;
   }
 
-  return Math.max(0, Math.round((departureDate.getTime() - now.getTime()) / 60000));
+  return Math.max(0, Math.floor((departureDate.getTime() - now.getTime()) / 60000));
 }
 
 export function formatRelativeLabel(minutesUntil: number): string {

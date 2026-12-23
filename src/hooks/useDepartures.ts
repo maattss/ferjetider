@@ -8,6 +8,8 @@ import {
 import type { DeparturesErrorPayload, DeparturesResponse } from "@/types/departures";
 
 const REFRESH_INTERVAL_MS = 60_000;
+/** On a weak signal a request can hang; give up in time to say the data is old. */
+const REQUEST_TIMEOUT_MS = 10_000;
 const GENERIC_ERROR = "Kunne ikke hente ferjetider akkurat nå.";
 
 /**
@@ -77,6 +79,13 @@ export function useDepartures({
       abortRef.current?.abort();
       const abortController = new AbortController();
       abortRef.current = abortController;
+      // Kept apart from the controller's other aborts, which mean "superseded"
+      // and must stay silent; a timeout is a failure to report.
+      let timedOut = false;
+      const timeout = window.setTimeout(() => {
+        timedOut = true;
+        abortController.abort();
+      }, REQUEST_TIMEOUT_MS);
 
       setIsFetching(true);
       if (!background) {
@@ -122,7 +131,7 @@ export function useDepartures({
         setIsFallback(false);
         saveDeparturesToCache(cacheKey, payload);
       } catch (fetchError) {
-        if (abortController.signal.aborted) {
+        if (abortController.signal.aborted && !timedOut) {
           return;
         }
 
@@ -138,7 +147,8 @@ export function useDepartures({
           fetchError instanceof ApiError ? fetchError.message : GENERIC_ERROR,
         );
       } finally {
-        if (!abortController.signal.aborted) {
+        window.clearTimeout(timeout);
+        if (!abortController.signal.aborted || timedOut) {
           setIsLoading(false);
           setIsFetching(false);
         }

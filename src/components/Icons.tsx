@@ -45,6 +45,22 @@ export function ChevronDownIcon({ size = 18 }: { size?: number }): JSX.Element {
   );
 }
 
+export function MinusIcon({ size = 18 }: { size?: number }): JSX.Element {
+  return (
+    <Icon size={size}>
+      <path d="M5 12h14" />
+    </Icon>
+  );
+}
+
+export function PlusIcon({ size = 18 }: { size?: number }): JSX.Element {
+  return (
+    <Icon size={size}>
+      <path d="M5 12h14M12 5v14" />
+    </Icon>
+  );
+}
+
 export function AlertIcon({ size = 18 }: { size?: number }): JSX.Element {
   return (
     <Icon size={size}>
