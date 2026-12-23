@@ -1,3 +1,4 @@
+import { readFileSync, readdirSync } from "node:fs";
 import path from "node:path";
 import type { Plugin } from "vite";
 import { defineConfig } from "vitest/config";
@@ -8,6 +9,7 @@ import {
   buildSitemapXml,
   prerenderPage,
 } from "./src/lib/seo";
+import { buildServiceWorker } from "./src/lib/serviceWorker";
 
 /**
  * Writes one HTML file per indexable page, with its own metadata and text
@@ -46,8 +48,40 @@ function seoPages(): Plugin {
   };
 }
 
+/** Public files the app does not need to open: link previews and crawler text. */
+const NOT_PRECACHED = /^(og-image\.|llms\.txt$)/;
+
+/** Emits /sw.js with every file the app needs to open offline. */
+function offlineSupport(): Plugin {
+  return {
+    name: "ferjetider-offline",
+    apply: "build",
+    enforce: "post",
+    generateBundle(_options, bundle) {
+      const built = Object.values(bundle)
+        .filter((file) => /\.(html|js|css|woff2)$/.test(file.fileName))
+        .map((file) => ({
+          // Pages are stored under the address they are opened at.
+          url: `/${file.fileName.replace(/(^|\/)index\.html$/, "")}`,
+          content: file.type === "chunk" ? file.code : file.source,
+        }));
+      const publicDir = path.resolve(__dirname, "public");
+      const publicFiles = readdirSync(publicDir)
+        .filter((name) => !name.startsWith(".") && !NOT_PRECACHED.test(name))
+        .map((name) => ({ url: `/${name}`, content: readFileSync(path.join(publicDir, name)) }));
+
+      const source = readFileSync(path.resolve(__dirname, "src/service-worker.js"), "utf8");
+      this.emitFile({
+        type: "asset",
+        fileName: "sw.js",
+        source: buildServiceWorker(source, [...built, ...publicFiles]),
+      });
+    },
+  };
+}
+
 export default defineConfig({
-  plugins: [react(), seoPages()],
+  plugins: [react(), seoPages(), offlineSupport()],
   resolve: {
     alias: {
       "@": path.resolve(__dirname, "src"),
